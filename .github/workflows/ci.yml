@@ -1,0 +1,47 @@
+name: CI checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Check syntax
+        run: |
+          node --check src/catalog.js
+          node --check src/server.js
+          node --check tests/catalog.test.js
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Create artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          mkdir -p dist
+          zip -r dist/folk-crafts-store.zip src tests docs package.json README.md
+
+      - name: Upload artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: folk-crafts-store
+          path: dist/folk-crafts-store.zip
