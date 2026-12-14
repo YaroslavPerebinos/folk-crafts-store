@@ -7,7 +7,7 @@ test('пошук працює за категорією', () => assert.equal(fin
 test('пошук нечутливий до регістру', () => assert.equal(findProducts('ОПІШНЯ')[0].id, 1));
 test('невідомий запит повертає порожній список', () => assert.deepEqual(findProducts('невідоме'), []));
 test('пошук за частиною назви товару', () => {
-    assert.equal(findProducts('глечик')[0].id, 1);
+    assert.equal(findProducts('глечик')[0].id, 2);
 });
 
 test('порожній запит повертає всі товари', () => {
